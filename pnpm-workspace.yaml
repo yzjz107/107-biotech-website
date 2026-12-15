@@ -1,2 +1,5 @@
+# 显式声明根包路径，兼容 CI 中的 pnpm v9（pnpm v9 要求 workspace 配置必须包含非空的 packages 字段）
+packages:
+  - '.'
 allowBuilds:
   esbuild: true
