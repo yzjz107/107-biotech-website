@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lime-acid: #bfff3c;
+  --color-void: #000000;
+  --color-obsidian: #070709;
+  --color-panel: #0d0d10;
+  --color-ink: #f5f5f7;
+  --color-muted: #8e8e98;
+  --font-display: "Syne", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-sans: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --accent: #bfff3c;
+    --bg-void: #000000;
+    --bg-obsidian: #070709;
+    --hairline: rgba(255, 255, 255, 0.09);
+  }
+
+  html {
+    background-color: #000000;
+    color: #f5f5f7;
+    font-family: var(--font-sans);
+    scroll-behavior: auto; /* 交由 Lenis 统一接管惯性滚动，避免原生 smooth 与 ScrollTrigger 冲突 */
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #000000;
+    color: #f5f5f7;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* 消除移动端点击可交互元素时的默认高亮闪屏 */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: #bfff3c;
+    color: #000000;
+  }
+}
+
+/* 细微暗场噪点纹理：消除纯黑渐变带，赋予高端硬件级质感 */
+.noise-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* 工业级镂空巨字描边效果，用于滚轮叙事大字视差对比 */
+.text-stroke-subtle {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
+}
+
+.text-stroke-lime {
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgba(191, 255, 60, 0.72);
+}
+
+/* Dark Mode Design 经典鼠标探照灯卡片交互 */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(16, 16, 20, 0.92) 0%, rgba(7, 7, 9, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(191, 255, 60, 0.11),
+    transparent 55%
+  );
+}
+
+.spotlight-card:hover {
+  border-color: rgba(191, 255, 60, 0.38);
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* 激光扫描线动效 */
+@keyframes scanline-y {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(400%);
+    opacity: 0;
+  }
+}
+
+.animate-scanline {
+  animation: scanline-y 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulse-signal {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(191, 255, 60, 0.55);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 0 6px rgba(191, 255, 60, 0);
+  }
+}
+
+.signal-dot {
+  animation: pulse-signal 2.2s ease-in-out infinite;
+}
+
+/* 基因信号流动画 */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 10;
+  animation: dash-flow 1.8s linear infinite;
+}
+
+/* 极细暗黑滚动条 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #bfff3c;
+}
