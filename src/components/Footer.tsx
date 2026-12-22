@@ -8,7 +8,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { NAV_SECTIONS } from '../data/loreData';
-import { UnitLogo } from './UnitLogo';
+import { UnitLogo, Unit107DigitsMark } from './UnitLogo';
 
 interface FooterProps {
   onNavigate: (id: string) => void;
@@ -275,13 +275,14 @@ export const Footer: React.FC<FooterProps> = ({
             </span>
           </div>
 
-          <div className="mt-2 flex items-baseline justify-between overflow-hidden">
+          <div className="mt-2 flex items-end justify-between gap-4 overflow-hidden">
             <span className="font-display text-[clamp(2.8rem,15.2vw,14.8rem)] font-black leading-[0.86] tracking-[-0.05em] text-white/[0.08] transition-colors duration-500 group-hover:text-white/[0.14]">
               UNIT
             </span>
-            <span className="font-display text-[clamp(2.8rem,15.2vw,14.8rem)] font-black leading-[0.86] tracking-[-0.05em] text-stroke-lime opacity-85 transition-opacity duration-500 group-hover:opacity-100">
-              107
-            </span>
+            <Unit107DigitsMark
+              className="h-[clamp(2.2rem,11.6vw,11.2rem)] w-auto shrink-0 text-[#bfff3c] opacity-85 transition-opacity duration-500 group-hover:opacity-100"
+              aria-label="107"
+            />
           </div>
 
           {/* 极底版权与系统编号线 */}

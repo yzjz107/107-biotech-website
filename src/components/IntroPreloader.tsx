@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { Unit107LogoMark } from './UnitLogo';
 
 interface IntroPreloaderProps {
   /** 可选自定义 Logo 节点；未传入时展示预留的 107 精密徽标 */
@@ -390,31 +391,14 @@ export const IntroPreloader: React.FC<IntroPreloaderProps> = ({
         {/* 上半区：预留品牌 Logo 槽位（替换 logoSlot 或下方默认 SVG 即可接入正式 Logo） */}
         <div className="mb-14 flex flex-col items-center">
           {logoSlot ?? (
-            <div className="relative flex h-24 w-24 items-center justify-center border border-white/15 bg-black/80 shadow-[0_0_60px_rgba(191,255,60,0.08)] backdrop-blur-sm sm:h-28 sm:w-28">
-              {/* 预留 Logo 边角精密定位标 */}
+            <div className="relative flex items-center justify-center border border-white/15 bg-black/80 px-6 py-4 shadow-[0_0_60px_rgba(191,255,60,0.08)] backdrop-blur-sm sm:px-8 sm:py-5">
+              {/* 边角精密定位标 */}
               <span className="absolute -left-px -top-px h-3 w-3 border-l-2 border-t-2 border-[#bfff3c]" />
               <span className="absolute -right-px -top-px h-3 w-3 border-r-2 border-t-2 border-[#bfff3c]" />
               <span className="absolute -bottom-px -left-px h-3 w-3 border-b-2 border-l-2 border-[#bfff3c]" />
               <span className="absolute -bottom-px -right-px h-3 w-3 border-b-2 border-r-2 border-[#bfff3c]" />
 
-              <svg
-                viewBox="0 0 64 64"
-                fill="none"
-                className="h-14 w-14 sm:h-16 sm:w-16"
-                aria-hidden="true"
-              >
-                <path d="M12 20V44" stroke="#F5F5F7" strokeWidth="3.6" />
-                <rect
-                  x="22"
-                  y="20"
-                  width="15"
-                  height="24"
-                  stroke="#F5F5F7"
-                  strokeWidth="3.6"
-                />
-                <path d="M43 20H54L46.5 44" stroke="#bfff3c" strokeWidth="3.6" />
-                <rect x="27.5" y="30" width="4" height="4" fill="#bfff3c" />
-              </svg>
+              <Unit107LogoMark className="h-10 w-auto text-[#F5F5F7] sm:h-12" />
             </div>
           )}
 
@@ -423,7 +407,7 @@ export const IntroPreloader: React.FC<IntroPreloaderProps> = ({
               壹〇七生物科技
             </div>
             <div className="mt-1 font-mono text-[10px] tracking-[0.3em] text-[#6E6E78]">
-              ENTITY // 107 · LOGO SLOT RESERVED
+              ENTITY // 107 · BIOTECH
             </div>
           </div>
         </div>
