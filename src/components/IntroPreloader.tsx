@@ -163,9 +163,56 @@ export const IntroPreloader: React.FC<IntroPreloaderProps> = ({
     let rafId = 0;
     let finished = false;
     let displayProgress = 0;
+    let maxRealProgress = 0;
     const startTime = performance.now();
     // 保留最短约 1.35s 节奏，让访客清晰欣赏双线向中交汇与上升粒子
     const minDuration = prefersReducedMotion ? 250 : 1350;
+    const maxTimeout = 10000;
+
+    // 统计当前 DOM 中可追踪的图片与样式表资源
+    const imgs = Array.from(document.querySelectorAll('img'));
+    const styleLinks = Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')
+    );
+    let loadedImgs = 0;
+    let loadedLinks = 0;
+    const cleanupListeners: Array<() => void> = [];
+
+    imgs.forEach((img) => {
+      if (img.complete) {
+        loadedImgs += 1;
+        return;
+      }
+      const onDone = () => {
+        loadedImgs += 1;
+        img.removeEventListener('load', onDone);
+        img.removeEventListener('error', onDone);
+      };
+      img.addEventListener('load', onDone, { once: true });
+      img.addEventListener('error', onDone, { once: true });
+      cleanupListeners.push(() => {
+        img.removeEventListener('load', onDone);
+        img.removeEventListener('error', onDone);
+      });
+    });
+
+    styleLinks.forEach((link) => {
+      if (link.sheet) {
+        loadedLinks += 1;
+        return;
+      }
+      const onDone = () => {
+        loadedLinks += 1;
+        link.removeEventListener('load', onDone);
+        link.removeEventListener('error', onDone);
+      };
+      link.addEventListener('load', onDone, { once: true });
+      link.addEventListener('error', onDone, { once: true });
+      cleanupListeners.push(() => {
+        link.removeEventListener('load', onDone);
+        link.removeEventListener('error', onDone);
+      });
+    });
 
     const onWindowLoad = () => {
       pageLoaded = true;
@@ -292,11 +339,22 @@ export const IntroPreloader: React.FC<IntroPreloaderProps> = ({
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const timeRatio = Math.min(1, elapsed / minDuration);
-      const resourcesReady = (pageLoaded && fontsReady) || elapsed > 3600;
+      const resourcesReady = (pageLoaded && fontsReady) || elapsed > maxTimeout;
 
-      // 资源未完全就绪前最高平滑停驻在 92%，就绪后顺滑冲刺交汇 100%
-      const target = resourcesReady ? 100 : Math.min(92, timeRatio * 92);
-      const easeSpeed = resourcesReady ? 0.14 : 0.085;
+      // 按实际资源（图片 + 样式表 + 字体 + window.load）完成度递增，保持单调不回退
+      const totalUnits = imgs.length + styleLinks.length + 2;
+      const loadedUnits =
+        loadedImgs + loadedLinks + (fontsReady ? 1 : 0) + (pageLoaded ? 1 : 0);
+      const realProgress =
+        totalUnits > 0
+          ? (loadedUnits / totalUnits) * 100
+          : resourcesReady
+            ? 100
+            : 0;
+      maxRealProgress = Math.max(maxRealProgress, realProgress);
+
+      const target = resourcesReady ? 100 : Math.min(99, maxRealProgress);
+      const easeSpeed = resourcesReady ? 0.14 : 0.1;
       displayProgress += (target - displayProgress) * easeSpeed;
 
       if (resourcesReady && timeRatio >= 0.96 && displayProgress >= 99.1) {
@@ -314,6 +372,7 @@ export const IntroPreloader: React.FC<IntroPreloaderProps> = ({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('load', onWindowLoad);
+      cleanupListeners.forEach((cleanup) => cleanup());
     };
   }, []);
 
